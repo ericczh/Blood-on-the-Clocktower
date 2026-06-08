@@ -9,7 +9,7 @@
 <div class="flex flex-wrap justify-center gap-2 mb-6">
   {% for type_key, label in type_labels.items() %}
   {% if type_key in grouped %}
-  <a href="/characters" class="text-xs px-3 py-1 rounded-full type-{{ type_key }}" style="background:rgba(255,255,255,0.05);border:1px solid currentColor">
+  <a href="/character/" class="text-xs px-3 py-1 rounded-full type-{{ type_key }}" style="background:rgba(255,255,255,0.05);border:1px solid currentColor">
     {{ label }} {{ grouped[type_key]|length }}
   </a>
   {% endif %}
@@ -20,7 +20,7 @@
 </div>
 {% else %}
 <p class="text-center text-gray-600 text-xs mb-6">
-  角色库为空 — <a href="/characters" class="text-indigo-400">去角色库 Wiki 同步</a>
+  角色库为空 — <a href="/character/" class="text-indigo-400">去角色库 Wiki 同步</a>
 </p>
 {% endif %}
 
@@ -85,6 +85,6 @@
 {% endif %}
 
 {% if not active and not finished %}
-<p class="text-center text-gray-600 mt-10">暂无对局，先去 <a href="/scripts" class="text-indigo-400">板子管理</a> 创建板子</p>
+<p class="text-center text-gray-600 mt-10">暂无对局，先去 <a href="/script/" class="text-indigo-400">板子管理</a> 创建板子</p>
 {% endif %}
 {% endblock %}

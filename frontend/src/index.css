@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── 深色主题(复刻原 base.html)─────────────────────────── */
+body {
+  background: #0f0f1a;
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.type-townsfolk { color: #4a9eff; border-color: #4a9eff; }
+.type-outsider  { color: #22c55e; border-color: #22c55e; }
+.type-minion    { color: #f97316; border-color: #f97316; }
+.type-demon     { color: #ef4444; border-color: #ef4444; }
+.type-traveller { color: #a855f7; border-color: #a855f7; }
+.type-fabled    { color: #eab308; border-color: #eab308; }
+.type-fabled2   { color: #eab308; border-color: #eab308; }
+.bg-type-townsfolk { background: rgba(74,158,255,0.15); }
+.bg-type-outsider  { background: rgba(34,197,94,0.15); }
+.bg-type-minion    { background: rgba(249,115,22,0.15); }
+.bg-type-demon     { background: rgba(239,68,68,0.15); }
+
+.card { background: #1a1a2e; border: 1px solid #2a2a3e; border-radius: 12px; }
+
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; }
+.btn-primary { background: #4f46e5; color: white; } .btn-primary:hover { background: #4338ca; }
+.btn-danger  { background: #dc2626; color: white; } .btn-danger:hover { background: #b91c1c; }
+.btn-ghost   { background: #2a2a3e; color: #ccc; }  .btn-ghost:hover { background: #333350; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.input { background: #1e1e30; border: 1px solid #333; border-radius: 8px; padding: 8px 12px; color: #e0e0e0; width: 100%; font-size: 14px; }
+.input:focus { outline: none; border-color: #4f46e5; }
+select.input { appearance: auto; }
+
+.char-token { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; }
+.char-token-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; transition: transform 0.2s; }
+.char-token-sm:hover { transform: scale(2.5); z-index: 10; position: relative; }
+
+.nav { display: flex; gap: 8px; padding: 12px 16px; background: #12121f; border-bottom: 1px solid #2a2a3e; position: sticky; top: 0; z-index: 50; }
+.nav a { color: #888; font-size: 14px; padding: 6px 12px; border-radius: 6px; text-decoration: none; }
+.nav a:hover, .nav a.active { color: #fff; background: #2a2a3e; }
+
+.flash-msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+.flash-success { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.flash-error   { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.flash-info    { background: rgba(74,158,255,0.15); color: #60a5fa; border: 1px solid rgba(74,158,255,0.3); }
+
+/* ── 对局座位环(整页大圆桌,响应式)──────────────────────────── */
+.seat-ring { position: relative; width: min(92vw, 70vh); height: min(92vw, 70vh); max-width: 680px; max-height: 680px; margin: 4px auto 8px; }
+/* 桌面中心装饰 */
+.seat-ring::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; border: 1px dashed #2a2a3e; background: radial-gradient(circle, rgba(79,70,229,0.05), transparent 70%); }
+/* 外层:百分比定位,圆心对齐 ring 上的点(label 在圆下方) */
+.seat-wrap { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 2; }
+.seat-dot {
+  position: relative; width: 52px; height: 52px;
+  border-radius: 50%; border: 2px solid #555; background: #1a1a2e;
+  cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.seat-dot:hover { border-color: #fff; transform: scale(1.12); z-index: 5; }
+.seat-dot.dead { opacity: 0.4; }
+.seat-dot.drunk-poison { box-shadow: 0 0 8px #a855f7; }
+.seat-dot.seat-type-townsfolk { border-color: #4a9eff; }
+.seat-dot.seat-type-outsider  { border-color: #22c55e; }
+.seat-dot.seat-type-minion    { border-color: #f97316; }
+.seat-dot.seat-type-demon     { border-color: #ef4444; }
+.seat-dot.seat-type-traveller { border-color: #a855f7; }
+.seat-dot.seat-type-none      { border-color: #555; }
+/* 角色图标铺满圆,盖住号码 */
+.seat-fill { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; object-fit: cover; }
+/* 空座:号码居中显示 */
+.seat-num-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+/* 有图标时:号码缩成左上角标 */
+.seat-num-badge { position: absolute; top: -5px; left: -5px; min-width: 18px; height: 18px; padding: 0 3px; background: #12121f; border: 1px solid #666; border-radius: 9px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 3; }
+/* 名称(ID)统一放圆下面 */
+.seat-label { font-size: 10px; margin-top: 3px; max-width: 64px; text-align: center; line-height: 1.15; color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
