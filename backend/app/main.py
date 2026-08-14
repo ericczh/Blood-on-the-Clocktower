@@ -9,8 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from .db import init_db
-from .config import STATIC_DIST
-from .routers import characters, scripts, games, files, sync
+from .config import STATIC_DIST, GRIMOIRE_DIR
+from .routers import characters, scripts, games, files, sync, admin, auth, grimoire
 
 
 @asynccontextmanager
@@ -51,11 +51,19 @@ app.include_router(scripts.router)
 app.include_router(games.router)
 app.include_router(files.router)
 app.include_router(sync.router)
+app.include_router(admin.router)
+app.include_router(auth.router)
+app.include_router(grimoire.router)
 
 
 @app.get("/api/health")
 def health():
     return {"ok": True}
+
+
+# ── 官方魔典素材(角色图/备忘标记图标/裹尸布等界面素材/字体)────────
+if GRIMOIRE_DIR.exists():
+    app.mount("/grimoire", StaticFiles(directory=str(GRIMOIRE_DIR)), name="grimoire")
 
 
 # ── 托管前端 SPA(构建产物存在时)──────────────────────────────

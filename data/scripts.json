@@ -1,5 +1,69 @@
 [
   {
+    "id": "32a5475c",
+    "name": "彼岸花开",
+    "characterIds": [
+      "cust_860f1e",
+      "cust_0335a1",
+      "cust_f3b542",
+      "cust_47a48c",
+      "cust_7bafcf",
+      "cust_a4279a",
+      "cust_89bc96",
+      "cust_065d91",
+      "cust_03414e",
+      "cust_753e5c",
+      "cust_c86ec0",
+      "cust_ad6ef3",
+      "cust_1df766",
+      "cust_9106e1",
+      "cust_e77fa9",
+      "cust_3fc769",
+      "cust_968f12",
+      "cust_05af82",
+      "cust_d6faa7",
+      "cust_96412a",
+      "cust_a560c8",
+      "cust_d38cb0",
+      "cust_4fd6e8",
+      "cust_0a1e49",
+      "cust_32ed9e",
+      "cust_4523d2"
+    ]
+  },
+  {
+    "id": "579e42fc",
+    "name": "冰风谷·狂野魔法",
+    "characterIds": [
+      "steward",
+      "noble",
+      "empath",
+      "philosopher",
+      "seamstress",
+      "cn_53209a2e",
+      "slayer",
+      "fisherman",
+      "facechanger",
+      "huntsman",
+      "puzzlemaster",
+      "damsel",
+      "assassin",
+      "vortox",
+      "nodashii",
+      "spiritofivory",
+      "cust_b3bbd3",
+      "cust_ec516c",
+      "cust_56ca38",
+      "cust_89f823",
+      "cust_f5dffa",
+      "cust_6b2c14",
+      "cust_ffb701",
+      "cust_9ece54",
+      "cust_418f34",
+      "cust_594a0b"
+    ]
+  },
+  {
     "id": "bmr",
     "name": "黯月初升 (Bad Moon Rising)",
     "characterIds": [
@@ -28,6 +92,15 @@
       "pukka",
       "shabaloth",
       "po"
+    ]
+  },
+  {
+    "id": "d1c80f67",
+    "name": "小黑子奇遇",
+    "characterIds": [
+      "2f332e59",
+      "eviltwin",
+      "legion"
     ]
   },
   {

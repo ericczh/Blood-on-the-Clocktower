@@ -33,8 +33,8 @@ body {
 .input:focus { outline: none; border-color: #4f46e5; }
 select.input { appearance: auto; }
 
-.char-token { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; }
-.char-token-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; transition: transform 0.2s; }
+.char-token { width: 64px; height: 64px; flex: none; box-sizing: border-box; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; }
+.char-token-sm { width: 40px; height: 40px; flex: none; box-sizing: border-box; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #222; transition: transform 0.2s; }
 .char-token-sm:hover { transform: scale(2.5); z-index: 10; position: relative; }
 
 .nav { display: flex; gap: 8px; padding: 12px 16px; background: #12121f; border-bottom: 1px solid #2a2a3e; position: sticky; top: 0; z-index: 50; }
@@ -53,7 +53,7 @@ select.input { appearance: auto; }
 /* 外层:百分比定位,圆心对齐 ring 上的点(label 在圆下方) */
 .seat-wrap { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 2; }
 .seat-dot {
-  position: relative; width: 52px; height: 52px;
+  position: relative; width: var(--seat, 52px); height: var(--seat, 52px);
   border-radius: 50%; border: 2px solid #555; background: #1a1a2e;
   cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
@@ -66,11 +66,32 @@ select.input { appearance: auto; }
 .seat-dot.seat-type-demon     { border-color: #ef4444; }
 .seat-dot.seat-type-traveller { border-color: #a855f7; }
 .seat-dot.seat-type-none      { border-color: #555; }
+/* 我认领的座位:金色高亮 + 右下角"我"角标 */
+.seat-dot.mine { box-shadow: 0 0 0 2px #fbbf24, 0 0 10px rgba(251,191,36,0.6); }
+.seat-mine-badge { position: absolute; bottom: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 3px; background: #fbbf24; color: #1a1a2e; border-radius: 9px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 4; }
 /* 角色图标铺满圆,盖住号码 */
 .seat-fill { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; object-fit: cover; }
-/* 空座:号码居中显示 */
-.seat-num-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+/* 空座:号码居中显示(字号随圈大小) */
+.seat-num-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: calc(var(--seat, 52px) * 0.32); }
 /* 有图标时:号码缩成左上角标 */
 .seat-num-badge { position: absolute; top: -5px; left: -5px; min-width: 18px; height: 18px; padding: 0 3px; background: #12121f; border: 1px solid #666; border-radius: 9px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 3; }
+/* 死亡座位:有票/无票标记(右上角) */
+.seat-vote { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 4; border: 1px solid; }
+.seat-vote.has { background: #1e3a8a; color: #bfdbfe; border-color: #3b82f6; }
+.seat-vote.no { background: #3f1d1d; color: #fca5a5; border-color: #ef4444; }
 /* 名称(ID)统一放圆下面 */
-.seat-label { font-size: 10px; margin-top: 3px; max-width: 64px; text-align: center; line-height: 1.15; color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-label { font-size: 15px; font-weight: 600; margin-top: 5px; max-width: 96px; text-align: center; line-height: 1.15; color: #e8e8e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: none; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.seat-label:hover { color: #fff; background: rgba(255,255,255,0.06); }
+/* 圈下方:醉毒 + 备注 */
+.seat-sub { display: flex; flex-direction: column; align-items: center; line-height: 1.15; max-width: 92px; }
+.seat-poison { font-size: 10px; color: #c084fc; font-weight: 600; }
+.seat-note { font-size: 10px; color: #9ca3af; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 细深色滚动条 —— 全局统一(覆盖整页、板子索引、所有滚动区域) */
+* { scrollbar-width: thin; scrollbar-color: #2e2e44 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2e2e44; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #4a4a66; background-clip: content-box; }
+/* .scroll-thin 保留为别名(语义化标注可滚动区域,样式同全局) */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #2e2e44 transparent; }

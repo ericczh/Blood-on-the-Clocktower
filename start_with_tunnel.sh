@@ -17,7 +17,7 @@ cd "$ROOT_DIR"
 
 echo "================================"
 echo "血染钟楼 · 说书人助手"
-echo "一键启动 Flask + Tunnel"
+echo "一键启动 服务 + Cloudflare Tunnel"
 echo "================================"
 echo ""
 
@@ -29,7 +29,8 @@ fi
 source .venv/bin/activate
 
 echo "检查依赖..."
-pip install -q -r requirements.txt
+pip install -q -r backend/requirements.txt   # FastAPI/uvicorn(服务真正跑的这套)
+pip install -q -r requirements.txt           # Flask 等旧版依赖(wiki_tools.py 仍在用)
 
 if ! command -v cloudflared >/dev/null 2>&1; then
     echo "未检测到 cloudflared。"
@@ -65,8 +66,8 @@ if lsof -tiTCP:"$APP_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "启动 Flask..."
-PORT="$APP_PORT" python app_new.py >"$APP_LOG" 2>&1 &
+echo "启动服务..."
+PORT="$APP_PORT" python worker/run_server.py >"$APP_LOG" 2>&1 &
 APP_PID=$!
 echo "$APP_PID" > "$APP_PID_FILE"
 
@@ -78,7 +79,7 @@ for _ in $(seq 1 30); do
 done
 
 if ! curl -fsS "http://$APP_HOST:$APP_PORT/" >/dev/null 2>&1; then
-    echo "Flask 启动失败，请查看日志：$APP_LOG"
+    echo "服务启动失败，请查看日志：$APP_LOG"
     exit 1
 fi
 

@@ -1,0 +1,673 @@
+/* 官方魔典视觉复刻。
+   素材来自 uploads/grimoire/(tools/grimoire_fetch.py 抓取),由 FastAPI 挂在 /grimoire 下。
+   token / 备忘标记 / 裹尸布 / 幽灵票的尺寸与层级关系照搬集石官方魔典。 */
+
+@font-face {
+  font-family: 'PapyrusBOTC';
+  src: url('/grimoire/fonts/papyrus.woff2') format('woff2'),
+       url('/grimoire/fonts/papyrus.woff') format('woff'),
+       url('/grimoire/fonts/papyrus.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PiratesBay';
+  src: url('/grimoire/fonts/piratesbay.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* ── 整屏舞台 ───────────────────────────────────────────── */
+.gr-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0b12 url('/grimoire/ui/bg_night.png') center / cover no-repeat;
+  font-family: 'PiratesBay', 'PapyrusBOTC', serif;
+  color: #fff;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gr-stage.day { background-image: url('/grimoire/ui/bg_day.png'); }
+.gr-stage.custom-bg { background-image: var(--gr-bg); }
+/* 夜晚压暗一层,让 token 更跳 */
+.gr-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: background 0.4s;
+}
+.gr-stage.day::before { background: rgba(0, 0, 0, 0.15); }
+
+/* 云层:白天飘过,夜晚隐去 */
+.gr-clouds {
+  position: absolute;
+  inset: -10% -10% auto -10%;
+  height: 60%;
+  background: url('/grimoire/ui/clouds.png') repeat-x center / auto 100%;
+  opacity: 0.15;
+  pointer-events: none;
+  animation: gr-drift 240s linear infinite;
+}
+@keyframes gr-drift { from { background-position-x: 0; } to { background-position-x: 4000px; } }
+.gr-stage.no-anim .gr-clouds { animation: none; }
+
+/* ── 圆桌 ───────────────────────────────────────────────── */
+.gr-circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--gr-zoom, 1));
+  width: min(88vw, 88vh);
+  height: min(88vw, 88vh);
+  transition: transform 0.25s ease;
+}
+.gr-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 34%;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.gr-center .gr-clock {
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('/grimoire/ui/clock-big.png') center / contain no-repeat;
+  opacity: 0.5;
+}
+.gr-center .gr-dist {
+  font-size: clamp(10px, 1.5vh, 15px);
+  color: #e7c899;
+  text-shadow: 0 2px 3px #000;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* 每个座位在圆周上的落点(百分比定位,随容器缩放)。
+   token / 名字条 / 备忘标记竖着排,靠 flex 而不是层层绝对定位,免得互相压住。 */
+.gr-seat {
+  position: absolute;
+  width: var(--gr-seat-size, 14%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── 玩家 ───────────────────────────────────────────────── */
+.gr-player { position: relative; width: 100%; z-index: 2; }
+.gr-player::before { content: ' '; display: block; padding-top: 100%; }
+
+/* 正面:角色 token */
+.gr-token {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: url('/grimoire/ui/token1.png') center / 113% no-repeat;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease-in-out;
+}
+.gr-token .gr-icon {
+  position: absolute;
+  inset: 0;
+  margin-top: 3%;
+  background-size: 80%;
+  background-repeat: no-repeat;
+  background-position: center 30%;
+}
+/* 叶子:左=首夜行动 右=其他夜行动 顶=备忘标记数量 橙=影响开局配置 */
+.gr-token .gr-leaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.gr-leaf.left { background-image: url('/grimoire/ui/leaf-left.png'); }
+.gr-leaf.right { background-image: url('/grimoire/ui/leaf-right.png'); }
+.gr-leaf.orange { background-image: url('/grimoire/ui/leaf-orange.png'); }
+.gr-leaf.top1 { background-image: url('/grimoire/ui/leaf-top1.png'); }
+.gr-leaf.top2 { background-image: url('/grimoire/ui/leaf-top2.png'); }
+.gr-leaf.top3 { background-image: url('/grimoire/ui/leaf-top3.png'); }
+.gr-leaf.top4 { background-image: url('/grimoire/ui/leaf-top4.png'); }
+.gr-leaf.top5 { background-image: url('/grimoire/ui/leaf-top5.png'); }
+
+/* 沿 token 下沿弯曲排布的角色名 */
+.gr-name { width: 100%; height: 100%; font-size: 24px; }
+.gr-name .gr-label {
+  fill: #000;
+  font-family: 'PapyrusBOTC', 'PiratesBay', serif;
+  font-weight: 700;
+  letter-spacing: 4px;
+  filter: drop-shadow(0 1.5px 0 white) drop-shadow(0 -1.5px 0 white)
+          drop-shadow(1.5px 0 0 white) drop-shadow(-1.5px 0 0 white)
+          drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.gr-token:hover .gr-label {
+  fill: #fff;
+  filter: drop-shadow(0 1.5px 0 black) drop-shadow(0 -1.5px 0 black)
+          drop-shadow(1.5px 0 0 black) drop-shadow(-1.5px 0 0 black);
+}
+
+/* 能力浮层(悬停 token) */
+.gr-ability {
+  position: absolute;
+  top: 100%;
+  width: 250px;
+  max-width: 60vw;
+  padding: 6px 10px;
+  z-index: 25;
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgba(0, 0, 0, 0.82);
+  border-radius: 10px;
+  border: 3px solid #000;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-family: system-ui, sans-serif;
+}
+.gr-token:hover .gr-ability { opacity: 1; }
+
+/* 死亡标记:只在死后出现,兼作幽灵票开关(还留着票时叠一张投票标记) */
+.gr-life {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  right: -7%;
+  bottom: -3%;
+  border-radius: 50%;
+  background: url('/grimoire/ui/death1.png') center / 100% no-repeat;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.gr-player.dead .gr-life { opacity: 1; pointer-events: all; }
+.gr-player.dead .gr-life.has-vote::after {
+  content: ' ';
+  position: absolute;
+  inset: 0;
+  background: url('/grimoire/ui/vote1.png') center / 66% no-repeat;
+}
+
+/* 裹尸布:盖在 token 上半部,死亡时落下 */
+.gr-shroud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 45%;
+  cursor: pointer;
+  z-index: 4;
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8));
+}
+.gr-shroud::before {
+  content: ' ';
+  position: absolute;
+  left: 50%;
+  top: -30%;
+  margin-left: -50%;
+  width: 100%;
+  height: 100%;
+  background: url('/grimoire/ui/shroud1.png') center -10px / auto 110% no-repeat;
+  opacity: 0;
+  transform: perspective(400px) scale(1.5);
+  transform-origin: top center;
+  transition: all 0.2s;
+  pointer-events: none;
+}
+.gr-shroud:hover::before { opacity: 0.5; top: -10%; transform: scale(1); }
+.gr-player.dead .gr-shroud::before { opacity: 1; top: 0; transform: perspective(400px) scale(1); }
+.gr-player.dead .gr-shroud:hover::before { opacity: 1; }
+
+/* 待处决标记 */
+.gr-marked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 6;
+  font-size: clamp(22px, 5vh, 54px);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 12px #000, 0 2px 3px #000;
+  opacity: 0.85;
+}
+
+/* token 两侧的夜间行动序号:左蓝=首夜 右红=非首夜,悬停出说书人提示词 */
+.gr-no {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 7;
+}
+.gr-no::after { content: ' '; display: block; padding-top: 100%; }
+.gr-no em {
+  position: absolute;
+  width: clamp(16px, 2.5vh, 30px);
+  height: clamp(16px, 2.5vh, 30px);
+  border-radius: 50%;
+  border: 2px solid #000;
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(9px, 1.4vh, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.6));
+}
+.gr-no.first em { left: -12%; background: linear-gradient(180deg, #000, #1f65ff); }
+.gr-no.other em { right: -12%; background: linear-gradient(180deg, #000, #fe0100); }
+.gr-no span {
+  position: absolute;
+  width: 320px;
+  max-width: 52vw;
+  padding: 5px 10px;
+  z-index: 25;
+  font-size: 12px;
+  line-height: 1.45;
+  background: rgba(0, 0, 0, 0.88);
+  border-radius: 10px;
+  border: 3px solid #000;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-family: system-ui, sans-serif;
+}
+.gr-no.first span { right: 118%; border-left: 6px solid #1f65ff; }
+.gr-no.other span { left: 118%; border-right: 6px solid #fe0100; }
+.gr-no em:hover + span { opacity: 1; }
+.gr-player.dead .gr-no em { background: linear-gradient(180deg, #000, #6b6b6b); }
+.gr-stage.public .gr-no { opacity: 0; pointer-events: none; }
+
+/* 座位号 + 玩家名条 */
+.gr-seat-no {
+  position: absolute;
+  left: 2px;
+  top: -14%;
+  color: #e7c899;
+  font-weight: 700;
+  font-size: clamp(10px, 1.6vh, 16px);
+  filter: drop-shadow(0 0 3px #000);
+  z-index: 6;
+}
+.gr-playername {
+  margin-top: 5px;
+  width: 128%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 5px;
+  background: #1b0c07;
+  border: 2px solid #8a7864;
+  border-radius: 8px;
+  font-size: clamp(10px, 1.6vh, 15px);
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 6;
+}
+.gr-playername:hover { color: #ff6b6b; }
+.gr-playername .gr-pn { overflow: hidden; text-overflow: ellipsis; }
+.gr-player.dead + .gr-playername, .gr-seat.dead .gr-playername { opacity: 0.55; }
+.gr-seat.mine .gr-playername { border-color: #1f65ff; color: #9dbcff; }
+
+/* 玩家菜单 */
+.gr-menu {
+  position: absolute;
+  left: 106%;
+  top: 40%;
+  min-width: 118px;
+  background: rgba(0, 0, 0, 0.88);
+  border: 2px solid #8a7864;
+  border-radius: 10px;
+  padding: 4px 0;
+  z-index: 40;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  font-family: system-ui, sans-serif;
+}
+.gr-seat.right-half .gr-menu { left: auto; right: 106%; }
+.gr-menu li { padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.gr-menu li:hover { color: #ff6b6b; background: rgba(255, 255, 255, 0.06); }
+.gr-menu li.disabled { opacity: 0.45; cursor: not-allowed; }
+.gr-menu li.disabled:hover { color: #fff; background: none; }
+.gr-menu hr { border: 0; border-top: 1px solid #3a3128; margin: 3px 0; }
+
+/* ── 备忘标记 ───────────────────────────────────────────── */
+.gr-reminders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 176%;
+  margin-top: 3px;
+  gap: 2px;
+  z-index: 5;
+}
+.gr-reminder {
+  position: relative;
+  width: 46%;
+  aspect-ratio: 1;
+  background: url('/grimoire/ui/reminder1.png') center / 100% no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+}
+.gr-reminder .gr-icon {
+  position: absolute;
+  top: 0;
+  width: 90%;
+  height: 90%;
+  background-size: 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.2s;
+}
+.gr-reminder::after {
+  content: ' ';
+  position: absolute;
+  top: 0;
+  width: 90%;
+  height: 90%;
+  background: url('/grimoire/ui/x.png') center / 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.gr-reminder:hover::after { opacity: 1; }
+.gr-reminder:hover .gr-icon { opacity: 0; }
+.gr-reminder .gr-rtext {
+  position: absolute;
+  top: 52%;
+  width: 82%;
+  font-size: clamp(7px, 1vh, 11px);
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  text-align: center;
+  text-shadow: 0 1px 1px #f6dfbd, 0 -1px 1px #f6dfbd, 1px 0 1px #f6dfbd, -1px 0 1px #f6dfbd;
+}
+.gr-reminder.custom .gr-icon { display: none; }
+.gr-reminder.custom .gr-rtext { top: 50%; transform: translateY(-50%); word-break: break-all; }
+/* 「+」加标记按钮:悬停座位时才占位浮现(用 display 而不是 opacity,
+   否则它一直占着一格,已有的标记会被挤得偏心) */
+.gr-reminder.add { display: none; }
+.gr-reminder.add::after { display: none; }
+.gr-reminder.add .gr-icon { background-image: url('/grimoire/ui/plus1.png'); top: 5%; opacity: 0.85; }
+.gr-seat:hover .gr-reminder.add { display: flex; }
+
+/* ── 恶魔伪装 / 传奇角色 ────────────────────────────────── */
+.gr-tray {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.gr-tray.bluffs { right: 12px; bottom: 12px; }
+.gr-tray.fabled { left: 12px; bottom: 12px; }
+.gr-tray h4 {
+  font-size: 12px;
+  color: #e7c899;
+  text-shadow: 0 1px 2px #000;
+  font-family: system-ui, sans-serif;
+}
+.gr-tray .gr-row { display: flex; gap: 4px; }
+.gr-tray .gr-slot { width: clamp(46px, 7vh, 76px); position: relative; }
+.gr-tray .gr-slot .gr-player::before { padding-top: 100%; }
+
+/* ── 顶栏与菜单 ─────────────────────────────────────────── */
+.gr-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  z-index: 30;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
+}
+.gr-topbar .gr-title { font-weight: 700; text-shadow: 0 2px 3px #000; white-space: nowrap; }
+.gr-btn {
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #8a7864;
+  border-radius: 8px;
+  padding: 4px 10px;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.gr-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.gr-btn.primary { background: #4f46e5; border-color: #6d63ff; }
+.gr-btn.danger { background: #7f1d1d; border-color: #b91c1c; }
+.gr-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.gr-drawer {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  width: 268px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  background: rgba(12, 10, 16, 0.95);
+  border: 2px solid #8a7864;
+  border-radius: 12px;
+  padding: 8px 0;
+  z-index: 35;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+.gr-drawer h4 {
+  padding: 6px 12px 3px;
+  color: #e7c899;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-top: 1px solid #2c2620;
+  margin-top: 4px;
+}
+.gr-drawer h4:first-child { border-top: 0; margin-top: 0; }
+.gr-drawer li { padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.gr-drawer li:hover { background: rgba(255, 255, 255, 0.07); }
+.gr-drawer li.disabled { opacity: 0.45; cursor: not-allowed; }
+.gr-drawer input[type='range'] { flex: 1; }
+
+/* ── 夜间顺序侧栏 ───────────────────────────────────────── */
+.gr-night {
+  position: absolute;
+  top: 46px;
+  bottom: 116px;              /* 给底部的伪装 / 传奇角色托盘让位 */
+  width: clamp(132px, 13vw, 186px);
+  overflow-y: auto;
+  z-index: 11;
+  font-family: system-ui, sans-serif;
+  padding: 0 6px;
+}
+.gr-night.left { left: 4px; }
+.gr-night.right { right: 4px; }
+.gr-night h4 {
+  color: #e7c899;
+  font-size: 13px;
+  text-shadow: 0 1px 2px #000;
+  padding: 2px 4px;
+  position: sticky;
+  top: 0;
+  background: rgba(10, 8, 14, 0.9);
+  border-radius: 6px;
+}
+.gr-night ol { counter-reset: gr-n; }
+.gr-night li {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: rgba(0, 0, 0, 0.42);
+  margin-bottom: 3px;
+  cursor: default;
+}
+.gr-night li.absent { opacity: 0.42; }
+.gr-night li .gr-n {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f4e0be, #b79f79);
+  color: #2a1c10;
+  font-weight: 700;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gr-night li img { width: 26px; height: 26px; flex: 0 0 auto; }
+.gr-night li .gr-nm { font-weight: 700; color: #e7c899; }
+.gr-night li .gr-hint { color: #cfc6bb; }
+
+/* ── 弹窗 ───────────────────────────────────────────────── */
+.gr-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+}
+.gr-modal {
+  background: #14121c;
+  border: 2px solid #8a7864;
+  border-radius: 14px;
+  padding: 14px 16px;
+  max-width: min(1000px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  width: 100%;
+}
+.gr-modal h3 { color: #e7c899; font-size: 16px; margin-bottom: 8px; }
+.gr-modal .gr-close { float: right; cursor: pointer; color: #999; font-size: 18px; }
+.gr-modal .gr-close:hover { color: #fff; }
+
+/* 角色选择网格 */
+.gr-tokens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gr-tokens .gr-slot { width: clamp(64px, 8vw, 104px); cursor: pointer; transition: transform 0.15s; }
+.gr-tokens .gr-slot:hover { transform: scale(1.12); z-index: 5; }
+.gr-tokens .gr-slot.townsfolk, .gr-tokens .gr-slot.outsider { box-shadow: 0 0 10px #1f65ff; border-radius: 50%; }
+.gr-tokens .gr-slot.minion, .gr-tokens .gr-slot.demon { box-shadow: 0 0 10px #fe0100; border-radius: 50%; }
+.gr-tokens .gr-slot.traveller, .gr-tokens .gr-slot.fabled { box-shadow: 0 0 10px #cc04ff; border-radius: 50%; }
+
+/* 备忘标记选择网格 */
+.gr-rem-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gr-rem-grid .gr-reminder { width: clamp(60px, 8vh, 92px); border: 3px solid #000; }
+.gr-rem-grid .gr-reminder::after { display: none; }
+.gr-rem-grid .gr-reminder:hover { transform: scale(1.14); }
+.gr-rem-grid .gr-reminder .gr-rtext { font-size: clamp(9px, 1.3vh, 13px); }
+
+/* 表格(投票记录) */
+.gr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gr-table th, .gr-table td { border: 1px solid #2f2a22; padding: 4px 8px; text-align: left; }
+.gr-table th { color: #e7c899; background: rgba(255, 255, 255, 0.04); }
+
+/* 投票面板 */
+.gr-vote {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(340px, 76vw);
+  text-align: center;
+  background: rgba(8, 6, 12, 0.92);
+  border: 2px solid #8a7864;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-family: system-ui, sans-serif;
+}
+.gr-vote .gr-count { font-size: 30px; font-weight: 700; color: #e7c899; }
+.gr-vote .gr-major { font-size: 12px; color: #bbb; }
+.gr-seat.voting .gr-token { box-shadow: 0 0 0 4px #e7c899, 0 0 22px #e7c899; border-radius: 50%; }
+.gr-seat.voted-yes .gr-token { box-shadow: 0 0 0 4px #22c55e, 0 0 22px #22c55e; border-radius: 50%; }
+.gr-seat.nominator .gr-token { box-shadow: 0 0 0 3px #60a5fa; border-radius: 50%; }
+.gr-seat.nominee .gr-token { box-shadow: 0 0 0 3px #ef4444; border-radius: 50%; }
+
+/* 倒计时 */
+.gr-timer {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #8a7864;
+  border-radius: 12px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, sans-serif;
+}
+.gr-timer .gr-clock-txt { font-size: 22px; font-weight: 700; color: #e7c899; min-width: 64px; text-align: center; }
+
+.gr-hidden { opacity: 0; pointer-events: none; }
+/* 「隐藏角色」:把 token 正面盖住,只留生死与名字,方便对着玩家转屏幕 */
+.gr-stage.public .gr-token .gr-icon,
+.gr-stage.public .gr-token .gr-name,
+.gr-stage.public .gr-token .gr-leaf,
+.gr-stage.public .gr-reminders,
+.gr-stage.public .gr-tray.bluffs { opacity: 0; pointer-events: none; }
+
+/* 窄屏:两侧顺序表会把圆桌整个盖掉,直接收起 —— token 上的蓝/红序号仍在,
+   完整顺序走菜单里的「夜晚顺序表」弹窗。 */
+@media (max-width: 820px) {
+  .gr-night { display: none; }
+  .gr-circle { width: min(94vw, 94vh); height: min(94vw, 94vh); }
+  .gr-topbar { font-size: 13px; padding: 6px 8px; gap: 6px; }
+  .gr-topbar .gr-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gr-tray h4 { font-size: 11px; }
+  .gr-tray .gr-slot { width: clamp(38px, 11vw, 56px); }
+  .gr-tray.bluffs { right: 6px; bottom: 6px; }
+  .gr-tray.fabled { left: 6px; bottom: 6px; }
+  .gr-drawer { width: min(280px, 88vw); }
+  .gr-menu { min-width: 104px; font-size: 13px; }
+}

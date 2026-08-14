@@ -17,6 +17,15 @@ instance/
 *.db
 *.sqlite
 *.sqlite3
+# 数据库备份(含 users 表的密码哈希,仓库是公开的,绝不能进)
+*.db.bak*
+*.db.bak-*
+
+# 密钥:登录 token 的签名密钥,泄露即可伪造任意用户登录态
+data/.secret
+
+# 运行期文件(PID / 本地日志)
+.run/
 
 # Uploads
 uploads/

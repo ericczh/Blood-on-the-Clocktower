@@ -1,0 +1,291 @@
+[
+ {
+  "isOfficial": true,
+  "ability": "对新玩家的死亡负最大责任的人，可能会遭遇一些不好的事情。",
+  "flavor": "“让无罪之人勇于向我所选之人举起手，因为成倍的风暴之怒以及正义终会降临在这群傻瓜身上。”",
+  "id": "angel",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "天使",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "庇护",
+   "不好的事"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "每个白天的前两分钟老玩家不能发言。",
+  "flavor": "“人生在世如身处荆棘之中，心不动，人不妄动，不动则不伤。”",
+  "id": "buddhist",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "佛教徒",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "使用灯神的相克规则。所有玩家都会知道其内容。",
+  "flavor": "“我们并非在此，\\n\\n你也未必真实，\\n\\n一切神秘皆是幻象难觅，\\n\\n茫茫问题好似晴天霹雳。”\\n\\n（原文为阿拉伯语，见下）\\n\\nنحن لسنا هنا.\\n\\nانت لست حقيقي.\\n\\nكل شيء هو وهم.\\n\\nأسئلتك هي جبل نار في يوم صافٍ.",
+  "id": "djinn",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "灯神",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "如果大于等于四名玩家存活，每名当前存活的玩家可以公开要求你杀死一名与他阵营相同的玩家（每名玩家限一次）。",
+  "flavor": "“而在第七天，洪水和瘟疫将席卷渡鸦村！死者终会复活，生者将遭挫折！哦！真是天灾人祸啊！哦！真是不幸的一天！只有付出巨大的牺牲才能熬过这一切！诺斯特罗斯的贤者是这么说的，我也是这么说的。”",
+  "id": "doomsayer",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "末日预言者",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "每个白天，三名玩家可以一起拜访你。当晚*，他们会得知他们之中有几个是邪恶的，但其中一人的信息是错的。",
+  "flavor": "“我们会在6点至7点之间招待客人。6点15分喝茶点。6点45分吃松饼。不要迟到，着装要像往常一样正式。”",
+  "id": "duchess",
+  "firstNightReminder": "",
+  "otherNightReminder": "依次唤醒他们，告诉他们从公爵夫人那里获得的信息有多少个邪恶玩家拜访(1, 2, 3)。被标记混淆的玩家会获得错误信息。",
+  "name": "公爵夫人",
+  "otherNight": 150,
+  "setup": 0,
+  "reminders": [
+   "访客",
+   "错误信息"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "每局游戏限一次，一名善良玩家可能会得知“有问题”的信息。",
+  "flavor": "“嘻嘻嘻，哈，嘻嘻。”",
+  "id": "fibbin",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "骗人精",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "失去能力"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "每局游戏限一次，恶魔可以秘密选择一名对立阵营的玩家，所有玩家要表决：这两名玩家中谁的阵营获胜。（平局邪恶阵营获胜）",
+  "flavor": "“我敢用命打赌你在小提琴比赛中肯定赢不了我，你这个独眼的呆子！我们之后再一起出去好好地喝上一杯，享受酒吧里的绝伦美曲，沉浸其中，直到隔天醒来连为什么我的鞋子会套在你的脚上都不知道。”",
+  "id": "fiddler",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "小提琴手",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "当说书人宣布安静时，仍在说话的玩家可能会遭遇一些不好的事情。",
+  "flavor": "“嘘……请安静。最好不要打扰到藏书员，我知道他脾气可不小。”",
+  "id": "hells_librarian",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "地狱藏书员",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "不好的事"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "公开声明一对邻座玩家本局游戏一直保持同一阵营。每局游戏限一次，他们中的一人可能被当作其他的角色/阵营。",
+  "flavor": "“团结，假装的。分裂，就拖延。”",
+  "id": "revolutionary",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "革命者",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "被当作其他"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "在初始设置时，可能会额外增加或减少一个外来者。",
+  "flavor": "“请提供你的名字，请出示你的证件，请展示你的武器。”",
+  "id": "sentinel",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "哨兵",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "游戏过程中邪恶玩家的总数最多能比初始设置多一名。",
+  "flavor": "“荒芜之地传来呼唤，生肉枯骨，落入尘土。是圣洁之魂在生长，是圣洁之魂在注视，是圣洁之魂在引导。人类遵循这一切，否则早已被覆灭。”",
+  "id": "spirit_of_ivory",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "圣洁之魂",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "禁止邪恶"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "游戏开始时，你要宣布一个善良角色。如果该角色在场，他只能死于处决，但所有邪恶玩家会在首个夜晚得知他是哪一名玩家。",
+  "flavor": "“在黎明时分，庙宇那被拉长的影子爬上了泉眼。而在黄昏时分，方尖塔将刺目的红光遮挡，让拱道下方的暖流冷却。所有的线索都汇聚于此。风暴将至，而在这苹果树之间，这耀眼、葱翠又圣洁的地方，定是那暴风眼。”",
+  "id": "stormcatcher",
+  "firstNightReminder": "标记一个善良玩家安全，或者不标。依次唤醒所有邪恶玩家并告知谁是安全的，或者不唤醒。",
+  "otherNightReminder": "",
+  "name": "暴风捕手",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "仅死于处决"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 1
+ },
+ {
+  "isOfficial": true,
+  "ability": "恶魔可以在夜晚选择放弃攻击（每局游戏至少一次）。邪恶玩家照常获取初始信息。",
+  "flavor": "“它会发出声音！会自己下楼！还可以在夜里为你提供温暖！它尝起来像糖果！孩子们都喜欢它！隆重介绍...这就是全新的 温暖的-巴兹-乌兹-行走机器人装置！适合全年龄段！”",
+  "id": "toymaker",
+  "firstNightReminder": "",
+  "otherNightReminder": "如果这是最后一个夜晚恶魔的攻击即将获胜，而恶魔旁边仍有未选择标记，则恶魔今晚不会醒来。",
+  "name": "玩具匠",
+  "otherNight": 1,
+  "setup": 0,
+  "reminders": [
+   "最后一晚：无法攻击"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "由说书人来为一名或更多玩家派发角色。",
+  "flavor": "待补充",
+  "id": "gardener",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "园丁",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "这个剧本包含有自制角色或自制规则。",
+  "flavor": "待补充",
+  "id": "bootlegger",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "私货商人",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "在游戏的最后一天，最幸运的玩家身上会发生一些好的事情。",
+  "flavor": "“麟之趾，振振公子，于嗟麟兮！\\n\\n麟之定，振振公姓，于嗟麟兮！\\n\\n麟之角，振振公族，于嗟麟兮！”",
+  "id": "qilin",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "麒麟",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [
+   "好的事情"
+  ],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "在游戏的最后一天，所有已死亡玩家会重新获得投票标记。",
+  "flavor": "“当正义的梦想到来之时，它会带着真理的重量。”",
+  "id": "ferryman",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "摆渡人",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ },
+ {
+  "isOfficial": true,
+  "ability": "解除所有角色能力在进行选择时的限制条件。",
+  "id": "shelingchengzhi",
+  "firstNightReminder": "",
+  "otherNightReminder": "",
+  "name": "赦令承旨",
+  "otherNight": 0,
+  "setup": 0,
+  "reminders": [],
+  "remindersGlobal": [],
+  "team": "fabled",
+  "firstNight": 0
+ }
+]

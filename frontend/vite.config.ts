@@ -8,6 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://127.0.0.1:5556',
+      '/grimoire': 'http://127.0.0.1:5556',  // 官方魔典素材(角色图/图标/字体)
     },
   },
   build: {

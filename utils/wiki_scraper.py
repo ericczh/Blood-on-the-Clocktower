@@ -382,27 +382,29 @@ def scrape_character(page_url: str) -> dict | None:
     if m:
         name_en = m.group(1).strip()
 
-    # 3. 能力描述 —— 取「角色能力」小节下第一段正文
+    # 3. 能力描述 —— 「角色能力」小节里所有加粗段拼接。
+    #    官方能力文字渲染为加粗 <b>…</b>，多句技能会拆成多个 <p><b>…</b></p>，
+    #    旧版只取第一行会把多段技能截断成第一句（方古/普卡/沙巴洛斯等）。
+    #    「示例」位于独立子标题(<h3>)下，被 (.*?)<h[23] 截断排除，不会混入。
     ability = ""
-    # 先找 id="角色能力" 的 heading，然后取随后的 <p> 文本
     m_sec = re.search(
-        r'id=["\']角色能力["\'].*?</h[23]>\s*(.*?)<h[23]',
+        r'id=["\']角色能力["\'].*?</h[23]>(.*?)<h[23]',
         html, re.DOTALL
     )
     if m_sec:
-        raw = m_sec.group(1)
-        # 去掉 HTML 标签
-        text = re.sub(r"<[^>]+>", "", raw).strip()
-        # 取第一段非空内容
-        for line in text.splitlines():
-            line = line.strip()
-            if line:
-                ability = line
-                break
+        sec = m_sec.group(1)
+        bolds = re.findall(r"<b>(.*?)</b>", sec, re.DOTALL)
+        parts = [re.sub(r"<[^>]+>", "", b).strip() for b in bolds]
+        parts = [p for p in parts if p]
+        if parts:
+            ability = "".join(parts)
+        else:
+            # 兜底：整段去标签，合并所有非空行（无加粗的页面）
+            text = re.sub(r"<[^>]+>", "", sec)
+            ability = "".join(line.strip() for line in text.splitlines() if line.strip())
 
-    # 如果上面失败，尝试 mw-parser-output > p 策略
+    # 仍失败时，回退到最长 <p> 段落策略
     if not ability:
-        # 找页面内 <p> 标签内容（去标签后最长的段落）
         paras = re.findall(r"<p>(.*?)</p>", html, re.DOTALL)
         for p in paras:
             text = re.sub(r"<[^>]+>", "", p).strip()

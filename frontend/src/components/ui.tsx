@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CharType, Character } from '../lib/types'
 import { TYPE_LABELS, imageUrl } from '../lib/constants'
 
@@ -15,10 +16,22 @@ export function TypeBadge({ type }: { type: CharType }) {
 export function CharToken({ char, sm }: { char: Pick<Character, 'image' | 'name'>; sm?: boolean }) {
   const url = imageUrl(char.image)
   const cls = sm ? 'char-token-sm' : 'char-token'
-  if (!url) {
-    return <div className={cls} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: sm ? 10 : 14, color: '#666' }}>{char.name?.[0] ?? '?'}</div>
+  // 记录加载失败的 src(url 变了会自动重判,列表复用不误判);bust 用于点击重试时绕过缓存
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const [bust, setBust] = useState(0)
+  if (!url || failedSrc === url) {
+    const canRetry = !!url  // 有图链但加载失败 → 点击可重试;压根没图链则纯占位
+    return (
+      <div className={cls}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: sm ? 10 : 14, color: '#666', cursor: canRetry ? 'pointer' : undefined }}
+        title={canRetry ? '图标加载失败 · 点击重新加载' : undefined}
+        onClick={canRetry ? (e) => { e.stopPropagation(); setFailedSrc(null); setBust((b) => b + 1) } : undefined}>
+        {char.name?.[0] ?? '?'}
+      </div>
+    )
   }
-  return <img className={cls} src={url} alt={char.name} loading="lazy" />
+  const src = bust ? `${url}${url.includes('?') ? '&' : '?'}r=${bust}` : url
+  return <img className={cls} src={src} alt={char.name} loading="lazy" onError={() => setFailedSrc(url)} />
 }
 
 /** 头像 + hover 时浮出"角色名 + 技能"提示(用于板子管理)。 */

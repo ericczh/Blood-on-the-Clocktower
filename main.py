@@ -1,17 +1,17 @@
-"""血染钟楼 · 说书人助手 — Flask 重构版
+"""血染钟楼 · 说书人助手 — 旧版 Flask 入口（已停用，保留作回滚）
 
-启动方式：
-  cd /Users/wikiglobal/others/botc-assistant-py
-  source .venv/bin/activate
-  python app_new.py
-  # 访问 http://localhost:5555
+⚠️ 这个文件跑的是旧版服务端渲染界面（templates/ + routes/），
+   没有魔典对局页。现在正式跑的是 FastAPI + React：
 
-部署方式（Cloudflare Tunnel）：
-  1. brew install cloudflared（仅首次）
-  2. python app_new.py                              # 启动 Flask
-  3. cloudflared tunnel --url http://localhost:5555  # 新终端启动隧道
-  4. 隧道会分配一个 https://xxx.trycloudflare.com 公网地址
-  5. 手机（5G/WiFi）直接访问该地址即可
+     ./.venv/bin/python worker/run_server.py       # 前台跑一次（5555）
+     ./.venv/bin/python worker/setup_server.py     # 后台跑 + 崩溃自愈
+     ./.venv/bin/python worker/setup_server.py --status / --stop / --restart / --logs
+
+   前端改过代码要先构建：cd frontend && npm run build
+
+   文档里以前写的 `python app_new.py` 是更早的文件名，那个文件已经不存在了。
+
+真要跑这个旧版：python main.py（同样监听 5555，会和新版抢端口）。
 """
 import os
 from flask import Flask

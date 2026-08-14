@@ -1,65 +1,38 @@
-import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import { api } from '../api/client'
 
-type Resolver = (v: string | null) => void
 interface AdminApi {
-  /** 取管理员密码:已缓存则直接返回(不弹窗);否则弹窗,返回输入值或 null。 */
-  ask: () => Promise<string | null>
-  /** 清除已缓存的密码(密码错误时调用,下次会重新弹窗)。 */
-  clear: () => void
+  /** 是否已进入管理员模式(本会话已验证过密码)。 */
+  isAdmin: boolean
+  /** 当前管理员密码(用于锁定/解锁/排序等管理操作)。 */
+  password: string | null
+  /** 校验并进入管理员模式;成功返回 true。 */
+  verify: (pw: string) => Promise<boolean>
+  /** 退出管理员模式 / 清除缓存(密码改动后调用)。 */
+  exit: () => void
 }
 const Ctx = createContext<AdminApi | null>(null)
-const KEY = 'botc_admin_pw'  // 仅存于 sessionStorage:关掉标签页即失效
+const KEY = 'botc_admin_pw'  // 仅 sessionStorage:关标签页即失效
 
 export function AdminPasswordProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const [pw, setPw] = useState('')
-  const [remember, setRemember] = useState(true)
-  const resolverRef = useRef<Resolver | null>(null)
+  const [password, setPassword] = useState<string | null>(() => sessionStorage.getItem(KEY))
 
-  const ask = useCallback(() => {
-    const cached = sessionStorage.getItem(KEY)
-    if (cached) return Promise.resolve(cached)
-    setPw(''); setRemember(true); setOpen(true)
-    return new Promise<string | null>((resolve) => { resolverRef.current = resolve })
+  const verify = useCallback(async (pw: string) => {
+    try {
+      await api.verifyAdmin(pw)
+      sessionStorage.setItem(KEY, pw)
+      setPassword(pw)
+      return true
+    } catch {
+      return false
+    }
   }, [])
 
-  const clear = useCallback(() => { sessionStorage.removeItem(KEY) }, [])
-
-  const close = (val: string | null) => {
-    setOpen(false)
-    if (val && remember) sessionStorage.setItem(KEY, val)
-    resolverRef.current?.(val)
-    resolverRef.current = null
-  }
+  const exit = useCallback(() => { sessionStorage.removeItem(KEY); setPassword(null) }, [])
 
   return (
-    <Ctx.Provider value={{ ask, clear }}>
+    <Ctx.Provider value={{ isAdmin: password != null, password, verify, exit }}>
       {children}
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4"
-          style={{ background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(2px)' }}
-          onClick={() => close(null)}>
-          <div className="card p-5 w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-lg">🔒</span>
-              <h3 className="font-bold">管理员验证</h3>
-            </div>
-            <p className="text-xs text-gray-500 mb-3">此操作需要管理员密码</p>
-            <input autoFocus type="password" className="input" placeholder="请输入管理员密码"
-              value={pw} data-testid="admin-pw-input"
-              onChange={(e) => setPw(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') close(pw); if (e.key === 'Escape') close(null) }} />
-            <label className="flex items-center gap-2 text-xs text-gray-400 mt-2 cursor-pointer">
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              本次会话记住密码(不再每次询问)
-            </label>
-            <div className="flex gap-2 mt-4">
-              <button className="btn btn-ghost flex-1" onClick={() => close(null)}>取消</button>
-              <button className="btn btn-primary flex-1" data-testid="admin-pw-ok" onClick={() => close(pw)}>确认</button>
-            </div>
-          </div>
-        </div>
-      )}
     </Ctx.Provider>
   )
 }
@@ -68,4 +41,30 @@ export function useAdminPassword() {
   const v = useContext(Ctx)
   if (!v) throw new Error('useAdminPassword 必须在 AdminPasswordProvider 内使用')
   return v
+}
+
+/** 顶部管理员入口:未进入时显示密码框;已进入显示状态 + 退出。 */
+export function AdminBar() {
+  const admin = useAdminPassword()
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState(false)
+  if (admin.isAdmin) {
+    return (
+      <span className="flex items-center gap-1 text-xs text-green-400" data-testid="admin-on">
+        🔓 管理员模式
+        <button className="underline text-gray-400 hover:text-white ml-1" onClick={admin.exit}>退出</button>
+      </span>
+    )
+  }
+  const submit = async () => { const ok = await admin.verify(pw); setErr(!ok); if (ok) setPw('') }
+  return (
+    <span className="flex items-center gap-1">
+      <input type="password" className="input" style={{ maxWidth: 130, minWidth: 90 }} placeholder="管理员密码"
+        value={pw} data-testid="admin-bar-input"
+        onChange={(e) => { setPw(e.target.value); setErr(false) }}
+        onKeyDown={(e) => { if (e.key === 'Enter') submit() }} />
+      <button className="btn btn-ghost" onClick={submit} data-testid="admin-bar-enter">进入</button>
+      {err && <span className="text-xs text-red-400">密码错</span>}
+    </span>
+  )
 }

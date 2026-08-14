@@ -24,8 +24,17 @@ def init_db():
 
 # 新增字段时在此登记:{表名: [(列名, 列定义SQL), ...]}
 _MIGRATIONS = {
-    "characters": [("cause_madness", "BOOLEAN DEFAULT 0")],
-    "scripts": [("locked", "BOOLEAN DEFAULT 0")],
+    "characters": [
+        ("cause_madness", "BOOLEAN DEFAULT 0"), ("locked", "BOOLEAN DEFAULT 0"),
+        ("sort_order", "INTEGER DEFAULT 0"), ("custom_tags", "TEXT"),
+        # 官方魔典字段
+        ("icon", "VARCHAR(500)"), ("reminders", "TEXT"), ("reminders_global", "TEXT"),
+        ("first_night_reminder", "TEXT"), ("other_night_reminder", "TEXT"),
+        ("setup", "BOOLEAN DEFAULT 0"), ("flavor", "TEXT"), ("edition", "VARCHAR(20)"),
+        ("is_official", "BOOLEAN DEFAULT 0"), ("aliases", "TEXT"),
+    ],
+    "scripts": [("locked", "BOOLEAN DEFAULT 0"), ("sort_order", "INTEGER DEFAULT 0"), ("description", "TEXT"), ("first_night_order", "TEXT"), ("other_night_order", "TEXT")],
+    "games": [("owner_user_id", "INTEGER"), ("owner_guest_id", "VARCHAR(64)"), ("saved", "BOOLEAN DEFAULT 0"), ("setup_locked", "BOOLEAN DEFAULT 0"), ("grimoire", "TEXT")],
 }
 
 

@@ -64,7 +64,7 @@ def cmd_import(args):
         CATEGORY_MAP, WIKI_BASE, SKIP_TITLES,
         scrape_character, _fetch,
     )
-    from app_new import create_app
+    from main import create_app
     from models import db, Character
     from services.character_service import _infer_tags
 
@@ -174,7 +174,7 @@ def cmd_import(args):
 
 def cmd_import_scripts(args):
     from utils.wiki_scraper import scrape_character, scrape_official_scripts
-    from app_new import create_app
+    from main import create_app
     from models import db, Character, Script
     from services.character_service import _infer_tags
 
@@ -269,7 +269,7 @@ def cmd_import_scripts(args):
 
 
 def cmd_export_scripts(args):
-    from app_new import create_app
+    from main import create_app
     from models import Script
 
     out_path = os.path.join(os.path.dirname(__file__), args.out)
@@ -295,7 +295,7 @@ def cmd_export_scripts(args):
 # 子命令：export
 # ─────────────────────────────────────────────────────────────
 def cmd_export(args):
-    from app_new import create_app
+    from main import create_app
     from models import Character
 
     out_dir = os.path.join(os.path.dirname(__file__), args.dir)
@@ -325,7 +325,7 @@ def cmd_export(args):
 # 子命令：auto-tag
 # ─────────────────────────────────────────────────────────────
 def cmd_auto_tag(args):
-    from app_new import create_app
+    from main import create_app
     from services.character_service import CharacterService
 
     app = create_app("development")

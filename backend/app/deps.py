@@ -2,7 +2,7 @@
 from fastapi import HTTPException
 
 from .db import SessionLocal
-from .config import ADMIN_PASSWORD
+from . import settings
 
 
 def get_db():
@@ -14,6 +14,6 @@ def get_db():
 
 
 def require_admin(password: str | None):
-    """删除等敏感操作:校验管理员密码(与旧版一致,默认 'eric')。"""
-    if password != ADMIN_PASSWORD:
+    """敏感操作:校验当前管理员密码(可在个人中心修改,默认 'eric')。"""
+    if password != settings.current_admin_password():
         raise HTTPException(status_code=403, detail="管理员密码不正确")
